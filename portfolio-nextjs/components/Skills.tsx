@@ -1,158 +1,169 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
-  FaReact, FaNodeJs, FaDocker, FaAws, FaGitAlt, FaJava,
-  FaGithub
+  FaReact,
+  FaNodeJs,
+  FaDocker,
+  FaAws,
+  FaGitAlt,
+  FaJava,
+  FaGithub,
 } from 'react-icons/fa';
 import {
-  SiMongodb, SiFirebase, SiFlutter, SiDart, SiSpring, SiTerraform,
-  SiKubernetes, SiPostgresql, SiGitlab,
+  SiMongodb,
+  SiFirebase,
+  SiFlutter,
+  SiDart,
+  SiSpring,
+  SiTerraform,
+  SiPostgresql,
+  SiGitlab,
 } from 'react-icons/si';
+import SpotlightCard from '@/components/SpotlightCard';
+import MarqueeTapes from '@/components/MarqueeTapes';
 
-/* ── Domain groups ── */
+gsap.registerPlugin(ScrollTrigger);
+
 const skillGroups = [
   {
+    index: '01',
     domain: 'Cloud & DevOps',
-    color: '#D97706',
     skills: [
-      { name: 'AWS', icon: FaAws, },
-      { name: 'Docker', icon: FaDocker, },
-      { name: 'Terraform', icon: SiTerraform, },
-      { name: 'Github Actions', icon: FaGithub, },
-      { name: 'GitLab CI', icon: SiGitlab, },
-      { name: 'Git', icon: FaGitAlt, },
+      { name: 'AWS', icon: FaAws, role: 'ECS Fargate · VPC · WAF · IAM' },
+      { name: 'Docker', icon: FaDocker, role: 'Multi-stage hardened images' },
+      { name: 'Terraform', icon: SiTerraform, role: 'Modular Infrastructure as Code' },
+      { name: 'Github Actions', icon: FaGithub, role: 'Automated CI/CD workflows' },
+      { name: 'GitLab CI', icon: SiGitlab, role: 'Zero-downtime rolling pipelines' },
+      { name: 'Git', icon: FaGitAlt, role: 'Version control & release flow' },
     ],
   },
   {
+    index: '02',
     domain: 'Backend & Mobile',
-    color: '#E2A85C',
     skills: [
-      { name: 'Java', icon: FaJava, },
-      { name: 'Spring Boot', icon: SiSpring, },
-      { name: 'Node.js', icon: FaNodeJs, },
-      { name: 'Flutter', icon: SiFlutter, },
-      { name: 'Dart', icon: SiDart, },
-      { name: 'React', icon: FaReact, },
+      { name: 'Java', icon: FaJava, role: 'Concurrent enterprise backends' },
+      { name: 'Spring Boot', icon: SiSpring, role: 'Transactional REST APIs' },
+      { name: 'Node.js', icon: FaNodeJs, role: 'Async API & service runtime' },
+      { name: 'Flutter', icon: SiFlutter, role: 'Cross-platform mobile apps' },
+      { name: 'Dart', icon: SiDart, role: 'Typed reactive client code' },
+      { name: 'React', icon: FaReact, role: 'Component UI & Next.js' },
     ],
   },
   {
+    index: '03',
     domain: 'Databases',
-    color: '#F5C87A',
     skills: [
-      { name: 'MongoDB', icon: SiMongodb, },
-      { name: 'PostgreSQL', icon: SiPostgresql, },
-      { name: 'Firebase', icon: SiFirebase, },
+      { name: 'MongoDB', icon: SiMongodb, role: 'Document store & aggregations' },
+      { name: 'PostgreSQL', icon: SiPostgresql, role: 'ACID relational modeling' },
+      { name: 'Firebase', icon: SiFirebase, role: 'Real-time sync & auth' },
     ],
   },
 ];
 
-const Skills = () => {
-  return (
-    <section id="skills" className="py-20 relative">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+export default function Skills() {
+  const sectionRef = useRef<HTMLElement>(null);
 
-        {/* ── Section Header ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
-          className="text-center mb-16"
-        >
-          <h2 className="section-heading text-4xl md:text-5xl font-bold mb-3">
-            Skills & Expertise
-          </h2>
-          <div className="amber-underline mx-auto" />
-          <p className="mt-4 text-sm" style={{ color: '#9E978F' }}>
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const ctx = gsap.context(() => {
+        gsap.from('.skill-reveal', {
+          y: 26,
+          opacity: 0,
+          duration: 0.7,
+          stagger: 0.05,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 76%',
+            once: true,
+          },
+        });
+      }, el);
+
+      return () => ctx.revert();
+    });
+
+    return () => mm.revert();
+  }, []);
+
+  return (
+    <section
+      ref={sectionRef}
+      id="skills"
+      data-theme="dark"
+      className="border-b border-white/10 pt-24 pb-10 lg:pt-32"
+    >
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        {/* Header */}
+        <div className="skill-reveal mb-14 flex flex-col justify-between gap-4 border-b border-white/10 pb-6 md:flex-row md:items-end">
+          <div>
+            <p className="mb-2 font-mono text-xs uppercase tracking-[0.18em] text-[#FD9800]">
+              02 // CORE STACK
+            </p>
+            <h2 className="section-heading text-4xl font-extrabold text-[#F6F5F1] sm:text-5xl lg:text-6xl">
+              Skills &amp; Expertise
+            </h2>
+          </div>
+          <p className="max-w-md text-sm text-[#A9A69E]">
             Technologies I use to build, ship, and scale.
           </p>
-        </motion.div>
+        </div>
 
-        {/* ── Domain Groups ── */}
-        <div className="flex flex-col gap-10 max-w-4xl mx-auto">
-          {skillGroups.map((group, gi) => (
-            <motion.div
-              key={gi}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: gi * 0.1 }}
-              viewport={{ once: true }}
-            >
-              {/* Domain label */}
-              <div className="flex items-center gap-3 mb-5">
-                <div className="h-px flex-1" style={{ background: `linear-gradient(90deg, ${group.color}40, transparent)` }} />
-                <span
-                  className="text-xs font-semibold tracking-[0.12em] uppercase px-3 py-1 rounded-full"
-                  style={{
-                    color: group.color,
-                    background: `${group.color}14`,
-                    border: `1px solid ${group.color}30`,
-                  }}
-                >
-                  {group.domain}
+        {/* Domain Groups with Spotlight & 3D Tilt Cards */}
+        <div className="space-y-12">
+          {skillGroups.map((group) => (
+            <div key={group.domain} className="space-y-5">
+              <div className="skill-reveal flex items-center gap-3">
+                <span className="tabular-nums font-mono text-xs font-semibold text-[#FD9800]">
+                  {group.index}
                 </span>
-                <div className="h-px flex-1" style={{ background: `linear-gradient(270deg, ${group.color}40, transparent)` }} />
+                <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-[#F6F5F1]">
+                  {group.domain}
+                </h3>
+                <div className="h-px flex-1 bg-white/10" />
               </div>
 
-              {/* Skills grid — 2-col compact list */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {group.skills.map((skill, si) => {
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {group.skills.map((skill) => {
                   const Icon = skill.icon;
                   return (
-                    <motion.div
-                      key={si}
-                      initial={{ opacity: 0, scale: 0.92 }}
-                      whileInView={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.35, delay: gi * 0.08 + si * 0.04 }}
-                      viewport={{ once: true }}
-                      className="flex items-center gap-3 px-4 py-3 rounded-lg group cursor-default transition-all duration-300"
-                      style={{
-                        background: '#181615',
-                        border: '1px solid rgba(255,255,255,0.06)',
-                      }}
-                      onMouseEnter={e => {
-                        const el = e.currentTarget as HTMLElement;
-                        el.style.borderColor = `${group.color}40`;
-                        el.style.boxShadow = `0 0 18px -4px ${group.color}22`;
-                        el.style.background = '#1F1C1A';
-                      }}
-                      onMouseLeave={e => {
-                        const el = e.currentTarget as HTMLElement;
-                        el.style.borderColor = 'rgba(255,255,255,0.06)';
-                        el.style.boxShadow = 'none';
-                        el.style.background = '#181615';
-                      }}
-                    >
-                      <div
-                        className="text-xl flex-shrink-0 transition-colors duration-300"
-                        style={{ color: '#706860' }}
-                        ref={(el) => {
-                          if (el) {
-                            el.closest('.group')?.addEventListener('mouseenter', () => {
-                              el.style.color = group.color;
-                            });
-                            el.closest('.group')?.addEventListener('mouseleave', () => {
-                              el.style.color = '#706860';
-                            });
-                          }
-                        }}
-                      >
-                        <Icon />
-                      </div>
-                      <span className="text-sm font-medium" style={{ color: '#C7BFB5' }}>
-                        {skill.name}
-                      </span>
-                    </motion.div>
+                    <div key={skill.name} className="skill-reveal">
+                      <SpotlightCard surface="dark" className="h-full p-5">
+                        <div className="flex items-start gap-4">
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-black/40 text-xl text-[#FD9800]">
+                            <Icon aria-hidden="true" />
+                          </div>
+                          <div className="min-w-0">
+                            <h4 className="text-base font-bold tracking-[-0.02em] text-[#F6F5F1]">
+                              {skill.name}
+                            </h4>
+                            <p className="mt-1 text-xs leading-relaxed text-[#A9A69E]">
+                              {skill.role}
+                            </p>
+                          </div>
+                        </div>
+                      </SpotlightCard>
+                    </div>
                   );
                 })}
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>
+
+      {/* Crossed Counter-Scrolling Diagonal Marquee Tapes */}
+      <div className="mt-14">
+        <MarqueeTapes />
+      </div>
     </section>
   );
-};
-
-export default Skills;
+}

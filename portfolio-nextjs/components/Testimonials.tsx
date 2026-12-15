@@ -1,8 +1,12 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { useEffect, useRef } from 'react';
 import Image from 'next/image';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FaQuoteLeft, FaStar } from 'react-icons/fa';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const testimonials = [
   {
@@ -42,94 +46,109 @@ const testimonials = [
   },
 ];
 
-const Testimonials = () => {
+export default function Testimonials() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const ctx = gsap.context(() => {
+        gsap.from('.testi-reveal', {
+          y: 26,
+          opacity: 0,
+          duration: 0.75,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 76%',
+            once: true,
+          },
+        });
+      }, el);
+
+      return () => ctx.revert();
+    });
+
+    return () => mm.revert();
+  }, []);
+
   return (
-    <section id="testimonials" className="py-20 relative">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
-          className="text-center mb-16"
-        >
-          <h2 className="section-heading text-4xl md:text-5xl font-bold mb-3">
-            What People Say
-          </h2>
-          <div className="amber-underline mx-auto" />
-        </motion.div>
+    <section
+      ref={sectionRef}
+      id="testimonials"
+      data-theme="stone"
+      className="border-b border-[#1B1B1D]/15 py-24 lg:py-32"
+    >
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        {/* Header */}
+        <div className="testi-reveal mb-14 flex flex-col justify-between gap-4 border-b border-[#1B1B1D]/15 pb-6 md:flex-row md:items-end">
+          <div>
+            <p className="mb-2 font-mono text-xs uppercase tracking-[0.18em] text-[#55534F]">
+              10 // PEER ENDORSEMENTS
+            </p>
+            <h2 className="section-heading text-4xl font-extrabold text-[#1B1B1D] sm:text-5xl lg:text-6xl">
+              What People Say
+            </h2>
+          </div>
+          <p className="max-w-md text-sm text-[#55534F]">
+            Collaborators and fellow engineers on teamwork, systems delivery, and execution speed.
+          </p>
+        </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {/* Grid */}
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {testimonials.map((testimonial, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: index * 0.08 }}
-              viewport={{ once: true }}
-              className="rounded-xl p-6 flex flex-col transition-all duration-300"
-              style={{
-                background: '#181615',
-                border: '1px solid rgba(255,255,255,0.07)',
-              }}
-              onMouseEnter={e => {
-                const el = e.currentTarget as HTMLElement;
-                el.style.borderColor = 'rgba(217,119,6,0.25)';
-                el.style.boxShadow = '0 0 22px -6px rgba(217,119,6,0.12)';
-                el.style.transform = 'translateY(-3px)';
-              }}
-              onMouseLeave={e => {
-                const el = e.currentTarget as HTMLElement;
-                el.style.borderColor = 'rgba(255,255,255,0.07)';
-                el.style.boxShadow = 'none';
-                el.style.transform = 'translateY(0)';
-              }}
+            <article
+              key={testimonial.name}
+              className="testi-reveal flex flex-col rounded-2xl border border-[#1B1B1D]/12 bg-[#F6F5F1] p-6 transition-colors duration-300 hover:border-[#FD9800] sm:p-7"
             >
-              {/* Quote Icon */}
-              <div className="text-2xl mb-4 opacity-50" style={{ color: '#D97706' }}>
-                <FaQuoteLeft />
+              <div className="mb-5 flex items-center justify-between">
+                <FaQuoteLeft className="text-xl text-[#FD9800]" aria-hidden="true" />
+                <div
+                  className="flex gap-1"
+                  aria-label={`${testimonial.rating} out of 5 stars`}
+                >
+                  {[...Array(testimonial.rating)].map((_, i) => (
+                    <FaStar key={i} className="text-xs text-[#FD9800]" aria-hidden="true" />
+                  ))}
+                </div>
               </div>
 
-              {/* Stars */}
-              <div className="flex gap-1 mb-4">
-                {[...Array(testimonial.rating)].map((_, i) => (
-                  <FaStar key={i} style={{ color: '#D97706', fontSize: '13px' }} />
-                ))}
-              </div>
-
-              {/* Text */}
-              <p className="text-sm leading-relaxed flex-1 mb-6" style={{ color: '#9E978F' }}>
+              <p className="mb-7 flex-1 text-sm leading-relaxed text-[#1B1B1D]/85">
                 &ldquo;{testimonial.text}&rdquo;
               </p>
 
-              {/* Author */}
-              <div className="flex items-center gap-3">
-                <div
-                  className="relative w-10 h-10 rounded-full overflow-hidden flex-shrink-0"
-                  style={{ border: '2px solid rgba(217,119,6,0.3)' }}
-                >
+              <div className="flex items-center gap-3 border-t border-[#1B1B1D]/10 pt-4">
+                <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border border-[#1B1B1D]/20">
                   <Image
                     src={testimonial.image}
                     alt={`${testimonial.name} — ${testimonial.position}`}
                     fill
+                    sizes="44px"
                     className="object-cover"
                   />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold" style={{ color: '#F5F2EB' }}>
+                  <h3 className="text-sm font-bold text-[#1B1B1D]">
                     {testimonial.name}
-                  </h4>
-                  <p className="text-xs" style={{ color: '#D97706' }}>
+                  </h3>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#55534F]">
                     {testimonial.position}
                   </p>
                 </div>
+                <span className="ml-auto tabular-nums font-mono text-[11px] text-[#55534F]">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
               </div>
-            </motion.div>
+            </article>
           ))}
         </div>
       </div>
     </section>
   );
-};
-
-export default Testimonials;
+}

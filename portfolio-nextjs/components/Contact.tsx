@@ -1,25 +1,62 @@
 'use client';
 
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { FaEnvelope, FaPhone, FaMapMarkerAlt, FaLinkedin, FaGithub, FaTwitter } from 'react-icons/fa';
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import {
+  FaEnvelope,
+  FaPhone,
+  FaMapMarkerAlt,
+  FaLinkedin,
+  FaGithub,
+  FaTwitter,
+} from 'react-icons/fa';
 import toast from 'react-hot-toast';
+import RollingButton from '@/components/RollingButton';
 
-const inputStyle = {
-  base: {
-    width: '100%',
-    padding: '12px 16px',
-    background: '#0F0E0E',
-    border: '1px solid rgba(255,255,255,0.08)',
-    borderRadius: '8px',
-    color: '#F5F2EB',
-    fontSize: '14px',
-    outline: 'none',
-    transition: 'border-color 0.25s ease, box-shadow 0.25s ease',
+gsap.registerPlugin(ScrollTrigger);
+
+const contactInfo = [
+  {
+    icon: FaEnvelope,
+    title: 'Email',
+    value: 'hafizmuhammadrizwan359@gmail.com',
+    link: 'mailto:hafizmuhammadrizwan359@gmail.com',
   },
-};
+  {
+    icon: FaPhone,
+    title: 'Phone',
+    value: '+92 3229603359',
+    link: 'tel:+923229603359',
+  },
+  {
+    icon: FaMapMarkerAlt,
+    title: 'Location',
+    value: 'Pakistan',
+    link: null,
+  },
+];
 
-const Contact = () => {
+const socialLinks = [
+  {
+    icon: FaGithub,
+    href: 'https://github.com/Hafiz-Muhammad-Rizwan',
+    label: 'GitHub',
+  },
+  {
+    icon: FaLinkedin,
+    href: 'https://www.linkedin.com/in/hafiz-muhammad-rizwanrizwan-33328a374',
+    label: 'LinkedIn',
+  },
+  {
+    icon: FaTwitter,
+    href: 'https://twitter.com/hafizrizwan',
+    label: 'Twitter',
+  },
+];
+
+export default function Contact() {
+  const sectionRef = useRef<HTMLElement>(null);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -28,7 +65,37 @@ const Contact = () => {
   });
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const ctx = gsap.context(() => {
+        gsap.from('.contact-reveal', {
+          y: 26,
+          opacity: 0,
+          duration: 0.75,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 78%',
+            once: true,
+          },
+        });
+      }, el);
+
+      return () => ctx.revert();
+    });
+
+    return () => mm.revert();
+  }, []);
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
@@ -55,123 +122,70 @@ const Contact = () => {
     }
   };
 
-  const contactInfo = [
-    {
-      icon: FaEnvelope,
-      title: 'Email',
-      value: 'hafizmuhammadrizwan359@gmail.com',
-      link: 'mailto:hafizmuhammadrizwan359@gmail.com',
-    },
-    {
-      icon: FaPhone,
-      title: 'Phone',
-      value: '+92 3229603359',
-      link: 'tel:+923229603359',
-    },
-    {
-      icon: FaMapMarkerAlt,
-      title: 'Location',
-      value: 'Pakistan',
-      link: null,
-    },
-  ];
-
-  const socialLinks = [
-    { icon: FaGithub,   href: 'https://github.com/Hafiz-Muhammad-Rizwan',                           label: 'GitHub'   },
-    { icon: FaLinkedin, href: 'https://www.linkedin.com/in/hafiz-muhammad-rizwanrizwan-33328a374',   label: 'LinkedIn' },
-    { icon: FaTwitter,  href: 'https://twitter.com/hafizrizwan',                                    label: 'Twitter'  },
-  ];
-
-  const cardBase = {
-    background: '#181615',
-    border: '1px solid rgba(255,255,255,0.07)',
-    borderRadius: '12px',
-    padding: '20px',
-    transition: 'border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease',
-  };
-
   return (
-    <section id="contact" className="py-20 relative">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
-          className="text-center mb-16"
-        >
-          <h2 className="section-heading text-4xl md:text-5xl font-bold mb-3">
-            Get In Touch
-          </h2>
-          <div className="amber-underline mx-auto" />
-          <p className="mt-5 text-sm max-w-xl mx-auto" style={{ color: '#9E978F' }}>
+    <section
+      ref={sectionRef}
+      id="contact"
+      data-theme="orange"
+      className="border-b border-[#1B1B1D]/20 py-24 lg:py-32"
+    >
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        {/* Header */}
+        <div className="contact-reveal mb-14 flex flex-col justify-between gap-4 border-b border-[#1B1B1D]/20 pb-6 md:flex-row md:items-end">
+          <div>
+            <p className="mb-2 font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#1B1B1D]">
+              11 // DIRECT CHANNEL
+            </p>
+            <h2 className="section-heading text-4xl font-extrabold text-[#1B1B1D] sm:text-5xl lg:text-6xl">
+              Get In Touch
+            </h2>
+          </div>
+          <p className="max-w-md text-sm font-medium text-[#1B1B1D]/85">
             Have a project in mind or want to discuss opportunities? Feel free to reach out!
           </p>
-        </motion.div>
+        </div>
 
-        <div className="grid lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
-
-          {/* ── Contact Info sidebar ── */}
-          <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5 }}
-            viewport={{ once: true }}
-            className="space-y-4"
-          >
-            {contactInfo.map((info, index) => (
-              <div
-                key={index}
-                style={cardBase}
-                onMouseEnter={e => {
-                  const el = e.currentTarget as HTMLElement;
-                  el.style.borderColor = 'rgba(217,119,6,0.25)';
-                  el.style.boxShadow = '0 0 16px -4px rgba(217,119,6,0.12)';
-                  el.style.transform = 'translateY(-2px)';
-                }}
-                onMouseLeave={e => {
-                  const el = e.currentTarget as HTMLElement;
-                  el.style.borderColor = 'rgba(255,255,255,0.07)';
-                  el.style.boxShadow = 'none';
-                  el.style.transform = 'translateY(0)';
-                }}
-              >
-                <div className="text-xl mb-2" style={{ color: '#D97706' }}>
-                  <info.icon />
+        <div className="grid gap-8 lg:grid-cols-12">
+          {/* Sidebar Info */}
+          <div className="contact-reveal space-y-4 lg:col-span-5">
+            {contactInfo.map((info) => {
+              const Icon = info.icon;
+              return (
+                <div
+                  key={info.title}
+                  className="rounded-2xl border border-[#1B1B1D]/20 bg-[#F6F5F1] p-5 text-[#1B1B1D]"
+                >
+                  <div className="flex items-start gap-4">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1B1B1D] text-base text-[#FD9800]">
+                      <Icon aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#55534F]">
+                        {info.title}
+                      </h3>
+                      {info.link ? (
+                        <a
+                          href={info.link}
+                          className="link-sweep mt-1 inline-block break-all text-sm font-bold text-[#1B1B1D]"
+                        >
+                          {info.value}
+                        </a>
+                      ) : (
+                        <p className="mt-1 text-sm font-bold text-[#1B1B1D]">
+                          {info.value}
+                        </p>
+                      )}
+                    </div>
+                  </div>
                 </div>
-                <h3 className="text-sm font-semibold mb-1" style={{ color: '#F5F2EB' }}>
-                  {info.title}
-                </h3>
-                {info.link ? (
-                  <a
-                    href={info.link}
-                    className="text-xs transition-colors duration-200 break-all"
-                    style={{ color: '#9E978F' }}
-                    onMouseEnter={e => (e.currentTarget.style.color = '#E2A85C')}
-                    onMouseLeave={e => (e.currentTarget.style.color = '#9E978F')}
-                  >
-                    {info.value}
-                  </a>
-                ) : (
-                  <p className="text-xs" style={{ color: '#9E978F' }}>{info.value}</p>
-                )}
-              </div>
-            ))}
+              );
+            })}
 
-            {/* Social links */}
-            <div
-              style={cardBase}
-              onMouseEnter={e => {
-                (e.currentTarget as HTMLElement).style.borderColor = 'rgba(217,119,6,0.25)';
-              }}
-              onMouseLeave={e => {
-                (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.07)';
-              }}
-            >
-              <h3 className="text-sm font-semibold mb-3" style={{ color: '#F5F2EB' }}>
+            <div className="rounded-2xl border border-[#1B1B1D]/20 bg-[#F6F5F1] p-5 text-[#1B1B1D]">
+              <h3 className="mb-3 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#55534F]">
                 Follow Me
               </h3>
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 {socialLinks.map(({ icon: Icon, href, label }) => (
                   <a
                     key={label}
@@ -179,82 +193,66 @@ const Contact = () => {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={label}
-                    className="w-9 h-9 rounded-lg flex items-center justify-center transition-all duration-300"
-                    style={{
-                      background: 'rgba(255,255,255,0.04)',
-                      border: '1px solid rgba(255,255,255,0.07)',
-                      color: '#706860',
-                    }}
-                    onMouseEnter={e => {
-                      const el = e.currentTarget as HTMLElement;
-                      el.style.color = '#E2A85C';
-                      el.style.borderColor = 'rgba(217,119,6,0.3)';
-                      el.style.background = 'rgba(217,119,6,0.08)';
-                    }}
-                    onMouseLeave={e => {
-                      const el = e.currentTarget as HTMLElement;
-                      el.style.color = '#706860';
-                      el.style.borderColor = 'rgba(255,255,255,0.07)';
-                      el.style.background = 'rgba(255,255,255,0.04)';
-                    }}
+                    className="inline-flex items-center gap-2 rounded-full border border-[#1B1B1D]/20 bg-white px-4 py-2 text-xs font-bold text-[#1B1B1D] transition-colors hover:border-[#1B1B1D] hover:bg-[#1B1B1D] hover:text-[#FD9800]"
                   >
-                    <Icon size={16} />
+                    <Icon aria-hidden="true" />
+                    <span>{label}</span>
                   </a>
                 ))}
               </div>
             </div>
-          </motion.div>
+          </div>
 
-          {/* ── Contact form ── */}
-          <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5 }}
-            viewport={{ once: true }}
-            className="lg:col-span-2"
-          >
+          {/* Form */}
+          <div className="contact-reveal lg:col-span-7">
             <form
               onSubmit={handleSubmit}
-              className="rounded-xl p-6 space-y-5"
-              style={{
-                background: '#181615',
-                border: '1px solid rgba(255,255,255,0.07)',
-              }}
+              className="space-y-5 rounded-2xl border border-[#1B1B1D]/20 bg-[#171719] p-6 text-[#F6F5F1] shadow-2xl sm:p-8"
             >
-              <div className="grid sm:grid-cols-2 gap-5">
-                {[
-                  { id: 'name',  type: 'text',  label: 'Name',  placeholder: 'John Doe'          },
-                  { id: 'email', type: 'email', label: 'Email', placeholder: 'john@example.com'  },
-                ].map(({ id, type, label, placeholder }) => (
-                  <div key={id}>
-                    <label htmlFor={id} className="block text-sm font-medium mb-2" style={{ color: '#C7BFB5' }}>
-                      {label}
-                    </label>
-                    <input
-                      type={type}
-                      id={id}
-                      name={id}
-                      value={(formData as Record<string, string>)[id]}
-                      onChange={handleChange}
-                      required
-                      placeholder={placeholder}
-                      className="w-full"
-                      style={inputStyle.base}
-                      onFocus={e => {
-                        e.currentTarget.style.borderColor = 'rgba(217,119,6,0.5)';
-                        e.currentTarget.style.boxShadow = '0 0 0 3px rgba(217,119,6,0.08)';
-                      }}
-                      onBlur={e => {
-                        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)';
-                        e.currentTarget.style.boxShadow = 'none';
-                      }}
-                    />
-                  </div>
-                ))}
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="name"
+                    className="mb-2 block font-mono text-xs uppercase tracking-[0.14em] text-[#A9A69E]"
+                  >
+                    Name
+                  </label>
+                  <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
+                    placeholder="John Doe"
+                    className="w-full rounded-xl border border-white/15 bg-[#222225] px-4 py-3 text-sm text-[#F6F5F1] placeholder:text-white/35 transition-colors focus:border-[#FD9800] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="email"
+                    className="mb-2 block font-mono text-xs uppercase tracking-[0.14em] text-[#A9A69E]"
+                  >
+                    Email
+                  </label>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                    placeholder="john@example.com"
+                    className="w-full rounded-xl border border-white/15 bg-[#222225] px-4 py-3 text-sm text-[#F6F5F1] placeholder:text-white/35 transition-colors focus:border-[#FD9800] focus:outline-none"
+                  />
+                </div>
               </div>
 
               <div>
-                <label htmlFor="subject" className="block text-sm font-medium mb-2" style={{ color: '#C7BFB5' }}>
+                <label
+                  htmlFor="subject"
+                  className="mb-2 block font-mono text-xs uppercase tracking-[0.14em] text-[#A9A69E]"
+                >
                   Subject
                 </label>
                 <input
@@ -265,21 +263,15 @@ const Contact = () => {
                   onChange={handleChange}
                   required
                   placeholder="Project Discussion"
-                  className="w-full"
-                  style={inputStyle.base}
-                  onFocus={e => {
-                    e.currentTarget.style.borderColor = 'rgba(217,119,6,0.5)';
-                    e.currentTarget.style.boxShadow = '0 0 0 3px rgba(217,119,6,0.08)';
-                  }}
-                  onBlur={e => {
-                    e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)';
-                    e.currentTarget.style.boxShadow = 'none';
-                  }}
+                  className="w-full rounded-xl border border-white/15 bg-[#222225] px-4 py-3 text-sm text-[#F6F5F1] placeholder:text-white/35 transition-colors focus:border-[#FD9800] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="message" className="block text-sm font-medium mb-2" style={{ color: '#C7BFB5' }}>
+                <label
+                  htmlFor="message"
+                  className="mb-2 block font-mono text-xs uppercase tracking-[0.14em] text-[#A9A69E]"
+                >
                   Message
                 </label>
                 <textarea
@@ -288,41 +280,25 @@ const Contact = () => {
                   value={formData.message}
                   onChange={handleChange}
                   required
-                  rows={6}
+                  rows={5}
                   placeholder="Tell me about your project..."
-                  className="w-full resize-none"
-                  style={inputStyle.base}
-                  onFocus={e => {
-                    e.currentTarget.style.borderColor = 'rgba(217,119,6,0.5)';
-                    e.currentTarget.style.boxShadow = '0 0 0 3px rgba(217,119,6,0.08)';
-                  }}
-                  onBlur={e => {
-                    e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)';
-                    e.currentTarget.style.boxShadow = 'none';
-                  }}
+                  className="w-full resize-none rounded-xl border border-white/15 bg-[#222225] px-4 py-3 text-sm text-[#F6F5F1] placeholder:text-white/35 transition-colors focus:border-[#FD9800] focus:outline-none"
                 />
               </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full btn-amber-solid disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {loading ? (
-                  <span className="flex items-center justify-center gap-2">
-                    <span className="w-4 h-4 border-2 border-espresso-950 border-t-transparent rounded-full animate-spin" />
-                    Sending…
-                  </span>
-                ) : (
-                  'Send Message'
-                )}
-              </button>
+              <div className="pt-2">
+                <RollingButton
+                  type="submit"
+                  disabled={loading}
+                  label={loading ? 'Sending…' : 'Send Message'}
+                  variant="solid"
+                  arrow="→"
+                />
+              </div>
             </form>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>
   );
-};
-
-export default Contact;
+}

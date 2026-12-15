@@ -1,75 +1,181 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
 import { FaGithub, FaLinkedin, FaTwitter, FaEnvelope } from 'react-icons/fa';
-import { motion } from 'framer-motion';
-import Image from 'next/image';
+import AuroraStage from '@/components/AuroraStage';
+import RollingButton from '@/components/RollingButton';
+import { useSmoothScroll } from '@/components/SmoothScrollProvider';
 
-const Hero = () => {
-  const socials = [
-    { icon: FaGithub, href: 'https://github.com/Hafiz-Muhammad-Rizwan', label: 'GitHub' },
-    { icon: FaLinkedin, href: 'https://www.linkedin.com/in/hafiz-muhammad-rizwanrizwan-33328a374', label: 'LinkedIn' },
-    { icon: FaTwitter, href: 'https://twitter.com/hafizrizwan', label: 'Twitter' },
-    { icon: FaEnvelope, href: 'mailto:hafizmuhammadrizwan359@gmail.com', label: 'Email' },
-  ];
+const socials = [
+  { icon: FaGithub, href: 'https://github.com/Hafiz-Muhammad-Rizwan', label: 'GitHub' },
+  {
+    icon: FaLinkedin,
+    href: 'https://www.linkedin.com/in/hafiz-muhammad-rizwanrizwan-33328a374',
+    label: 'LinkedIn',
+  },
+  { icon: FaTwitter, href: 'https://twitter.com/hafizrizwan', label: 'Twitter' },
+  { icon: FaEnvelope, href: 'mailto:hafizmuhammadrizwan359@gmail.com', label: 'Email' },
+];
+
+const metrics = [
+  { target: 2, suffix: '+', label: 'Years Experience' },
+  { target: 15, suffix: '+', label: 'Projects Completed' },
+  { target: 40, suffix: '%', label: 'AWS Cost Reduction' },
+];
+
+const architectureNodes = [
+  { code: '01', name: 'AWS WAF + JA3 Edge', detail: 'Rotating bot mitigation' },
+  { code: '02', name: 'ECS Fargate Private', detail: 'Zero-downtime rolling CI/CD' },
+  { code: '03', name: 'Chained PrivateLink', detail: 'NAT Gateway replacement · -40%' },
+  { code: '04', name: 'Terraform IaC', detail: 'Deterministic cloud state' },
+];
+
+export default function Hero() {
+  const heroRef = useRef<HTMLDivElement>(null);
+  const { preloaderDone } = useSmoothScroll();
+  const hasAnimatedRef = useRef(false);
+
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el || !preloaderDone || hasAnimatedRef.current) return;
+    hasAnimatedRef.current = true;
+
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const ctx = gsap.context(() => {
+        const lines = el.querySelectorAll('.hero__line-inner');
+        const fades = el.querySelectorAll('.hero-fade');
+        const counters = el.querySelectorAll<HTMLElement>('[data-counter]');
+
+        gsap.fromTo(
+          lines,
+          { yPercent: 112 },
+          {
+            yPercent: 0,
+            duration: 0.95,
+            stagger: 0.1,
+            ease: 'power4.out',
+            clearProps: 'transform',
+          }
+        );
+
+        gsap.fromTo(
+          fades,
+          { y: 22, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.8,
+            stagger: 0.08,
+            delay: 0.18,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+          }
+        );
+
+        counters.forEach((node) => {
+          const endVal = Number(node.dataset.counter || '0');
+          const state = { val: 0 };
+          gsap.to(state, {
+            val: endVal,
+            duration: 1.25,
+            delay: 0.25,
+            ease: 'power3.out',
+            onUpdate: () => {
+              node.textContent = String(Math.round(state.val));
+            },
+          });
+        });
+      }, el);
+
+      return () => ctx.revert();
+    });
+
+    return () => mm.revert();
+  }, [preloaderDone]);
 
   return (
-    <section id="home" className="relative overflow-hidden border-b border-[#454843]/60 bg-[#131314] pt-28 pb-20 lg:pt-36 lg:pb-28">
-      <div className="pointer-events-none absolute inset-0 opacity-50">
-        <div className="absolute -left-32 top-16 h-96 w-96 rounded-full bg-[#e9c176]/[0.06] blur-[120px]" />
-        <div className="absolute right-0 top-0 h-80 w-80 rounded-full bg-white/[0.035] blur-[100px]" />
-      </div>
-
-      <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-8 px-6 lg:grid-cols-12 lg:gap-8 lg:px-16">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65 }}
-          className="flex flex-col gap-7 lg:col-span-7"
-        >
-          <div className="flex flex-wrap items-center gap-3 border-b border-[#454843]/60 pb-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[#c5c7c1]">
-            <span className="text-[#e9c176]">[FOLIO-2026.HR]</span>
+    <AuroraStage
+      id="home"
+      className="border-b border-white/15 pt-[118px] pb-20 lg:pt-[142px] lg:pb-28"
+    >
+      <div
+        ref={heroRef}
+        className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:items-start lg:gap-10 lg:px-10"
+      >
+        {/* Left Column */}
+        <div className="flex flex-col gap-7 lg:col-span-7">
+          {/* Status Header Bar */}
+          <div className="hero-fade flex flex-wrap items-center gap-3 border-b border-white/15 pb-3.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#F6F5F1]/75">
+            <span className="text-[#FD9800]">[FOLIO-2026.HR]</span>
             <span>Cloud Systems &amp; Digital Infrastructure</span>
-            <span className="text-[#e9c176]">● SYSTEM OPERATIONAL</span>
+            <span className="ml-auto flex items-center gap-1.5 text-[#FD9800]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#FD9800]" aria-hidden="true" />
+              SYSTEM OPERATIONAL
+            </span>
           </div>
 
+          {/* Title & Role */}
           <div>
-            <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-[#e9c176]">
-              DevOps Engineer · Cloud &amp; Automation
+            <p className="hero-fade mb-4 font-mono text-xs uppercase tracking-[0.2em] text-[#FD9800]">
+              Hafiz Muhammad Rizwan · Founding DevOps &amp; Full-Stack Engineer
             </p>
-            <h1 className="max-w-4xl font-display text-5xl font-normal leading-[0.96] tracking-[-0.035em] text-white sm:text-7xl lg:text-[5.25rem]">
-              Architecture for <span className="italic text-[#e9c176]">reliable</span> digital systems.
+            <h1 className="hero-title text-5xl font-extrabold text-[#F6F5F1] sm:text-7xl lg:text-[5.5rem]">
+              <span className="hero__line-mask">
+                <span className="hero__line-inner">Architecture for</span>
+              </span>
+              <span className="hero__line-mask">
+                <span className="hero__line-inner">
+                  <span className="text-[#FD9800]">reliable</span> digital
+                </span>
+              </span>
+              <span className="hero__line-mask">
+                <span className="hero__line-inner">
+                  systems
+                  <span className="stop-ping" aria-hidden="true" />
+                </span>
+              </span>
             </h1>
           </div>
 
-          <p className="max-w-2xl text-lg leading-8 text-[#c5c7c1]">
+          <p className="hero-fade max-w-2xl text-lg leading-relaxed text-[#F6F5F1]/80 sm:text-xl">
             I build secure cloud infrastructure that ships cleanly and scales without drama.
           </p>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <a href="#projects" className="btn-amber-solid rounded-lg !bg-white !text-[#131314]">
-              Inspect Case Studies <span className="ml-2">↓</span>
-            </a>
-            <a href="#experience" className="btn-amber rounded-lg !border-[#454843] !text-[#e5e2e3]">
-              Explore Timeline
-            </a>
+          {/* Rolling CTAs */}
+          <div className="hero-fade flex flex-wrap items-center gap-4">
+            <RollingButton
+              label="Inspect Case Studies"
+              href="#projects"
+              variant="solid"
+              arrow="↓"
+            />
+            <RollingButton
+              label="Explore Timeline"
+              href="#experience"
+              variant="outline"
+              arrow="→"
+            />
           </div>
 
-          <div className="grid max-w-xl grid-cols-3 gap-4 border-t border-[#454843]/60 pt-6">
-            {[
-              ['2', 'Years Experience'],
-              ['15', 'Projects Completed'],
-              ['40', 'AWS Cost Reduction'],
-            ].map(([value, label]) => (
-              <div key={label}>
-                <div className="font-display text-3xl text-white">
-                  {value}<span className="text-[#e9c176]">{label === 'AWS Cost Reduction' ? '%' : '+'}</span>
+          {/* Tabular Metrics */}
+          <div className="hero-fade grid max-w-xl grid-cols-3 gap-5 border-t border-white/15 pt-7">
+            {metrics.map((m) => (
+              <div key={m.label}>
+                <div className="tabular-nums text-3xl font-extrabold tracking-[-0.04em] text-[#F6F5F1] sm:text-4xl">
+                  <span data-counter={m.target}>{m.target}</span>
+                  <span className="text-[#FD9800]">{m.suffix}</span>
                 </div>
-                <div className="mt-1 font-mono text-[10px] uppercase tracking-wider text-[#8f918c]">{label}</div>
+                <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#F6F5F1]/60">
+                  {m.label}
+                </div>
               </div>
             ))}
           </div>
 
-          <div className="flex gap-4 pt-2">
+          {/* Social Links */}
+          <div className="hero-fade flex flex-wrap items-center gap-5 pt-1">
             {socials.map(({ icon: Icon, href, label }) => (
               <a
                 key={label}
@@ -77,56 +183,91 @@ const Hero = () => {
                 target={href.startsWith('mailto') ? undefined : '_blank'}
                 rel={href.startsWith('mailto') ? undefined : 'noopener noreferrer'}
                 aria-label={label}
-                className="text-xl text-[#8f918c] transition-all duration-300 hover:-translate-y-1 hover:text-[#e9c176]"
+                className="link-sweep inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-[#F6F5F1]/75 transition-colors hover:text-[#FD9800]"
               >
-                <Icon />
+                <Icon className="text-sm" aria-hidden="true" />
+                <span>{label}</span>
               </a>
             ))}
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.12 }}
-          className="lg:col-span-5 lg:-mt-4"
-        >
-          <div className="group rounded-xl bg-[#1c1b1c] p-4 shadow-2xl">
-            <div className="relative aspect-square overflow-hidden rounded-lg bg-[#353436]">
-              <Image
-                src="/images/hafiz-rizwan-aws-cloud-engineer-profile.jpg"
-                alt="Hafiz Muhammad Rizwan, DevOps Engineer specializing in AWS infrastructure"
-                fill
-                priority
-                className="object-cover grayscale contrast-125 transition-transform duration-700 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#131314] via-transparent to-transparent opacity-90" />
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between font-mono text-[10px] text-[#e5e2e3]">
-                <span className="rounded bg-[#353436]/80 px-2 py-1 backdrop-blur">PORTRAIT // REF. HR-09</span>
-                <span className="flex items-center gap-1.5 text-[#e9c176]"><span>●</span> ONLINE</span>
+        {/* Right Column — Infrastructure Topology & Spec Panel (No Portrait) */}
+        <div className="hero-fade lg:col-span-5">
+          <div className="rounded-2xl border border-white/15 bg-[#171719]/90 p-5 backdrop-blur-md">
+            <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3 font-mono text-[10px] uppercase tracking-[0.16em] text-[#F6F5F1]/70">
+              <span>TELEMETRY // REF. HR-09</span>
+              <span className="flex items-center gap-1.5 text-[#FD9800]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#FD9800]" aria-hidden="true" />
+                ONLINE
+              </span>
+            </div>
+
+            {/* Architectural Infrastructure Pipeline Topology */}
+            <div className="rounded-xl border border-white/10 bg-black/60 p-4">
+              <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-[#A9A69E]">
+                <span>Production Topology</span>
+                <span className="tabular-nums text-[#FD9800]">eu / us-east · HA</span>
+              </div>
+
+              <div className="space-y-2.5">
+                {architectureNodes.map((node, i) => (
+                  <div
+                    key={node.code}
+                    className="flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-[#171719]/90 px-3.5 py-2.5"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="tabular-nums font-mono text-[11px] font-bold text-[#FD9800]">
+                        {node.code}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="truncate text-xs font-bold text-[#F6F5F1]">
+                          {node.name}
+                        </div>
+                        <div className="truncate font-mono text-[10px] text-[#A9A69E]">
+                          {node.detail}
+                        </div>
+                      </div>
+                    </div>
+                    <span
+                      className={`h-2 w-2 shrink-0 rounded-full ${
+                        i === 0 ? 'bg-[#FD9800]' : 'bg-[#F6F5F1]/40'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </div>
+                ))}
               </div>
             </div>
+
             <div className="mt-4 space-y-3">
               {[
                 ['Current Focus', 'Founding DevOps Engineer @ Sevteq'],
                 ['Discipline', 'AWS · Terraform · CI/CD'],
                 ['Availability', 'Open to engineering conversations'],
               ].map(([label, value]) => (
-                <div key={label} className="flex flex-wrap items-center justify-between gap-2 border-b border-[#454843]/50 pb-2 last:border-0">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#8f918c]">{label}</span>
-                  <span className="text-right text-sm text-white">{value}</span>
+                <div
+                  key={label}
+                  className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5 last:border-0 last:pb-0"
+                >
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#F6F5F1]/60">
+                    {label}
+                  </span>
+                  <span className="text-right text-sm font-medium text-[#F6F5F1]">
+                    {value}
+                  </span>
                 </div>
               ))}
             </div>
           </div>
-          <div className="mt-4 rounded-lg bg-[#0e0e0f] p-4 font-mono text-xs leading-relaxed text-[#c5c7c1]">
-            <span className="mr-2 text-[#e9c176]">&gt;</span>
-            <span className="text-white">Core Axiom:</span> complexity is borrowed reliability with exponential interest.
-          </div>
-        </motion.div>
-      </div>
-    </section>
-  );
-};
 
-export default Hero;
+          <div className="mt-4 rounded-xl border border-white/15 bg-black/75 p-4 font-mono text-xs leading-relaxed text-[#F6F5F1]/80 backdrop-blur">
+            <span className="mr-2 text-[#FD9800]">&gt;</span>
+            <span className="font-semibold text-[#F6F5F1]">Core Axiom:</span>{' '}
+            complexity is borrowed reliability with exponential interest.
+          </div>
+        </div>
+      </div>
+    </AuroraStage>
+  );
+}

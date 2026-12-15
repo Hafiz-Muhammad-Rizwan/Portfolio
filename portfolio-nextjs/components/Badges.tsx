@@ -1,10 +1,14 @@
 'use client';
 
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { FaAws, FaTimes, FaRobot, FaCloud, FaCheckCircle, FaShieldAlt } from 'react-icons/fa';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { FaAws, FaTimes, FaRobot, FaCloud } from 'react-icons/fa';
 import type { IconType } from 'react-icons';
+import SpotlightCard from '@/components/SpotlightCard';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface Badge {
   id: string;
@@ -12,7 +16,6 @@ interface Badge {
   category: string;
   issuer: string;
   imageUrl: string;
-  accentColor: string;
   icon: IconType;
   description: string;
 }
@@ -24,307 +27,198 @@ const badges: Badge[] = [
     category: 'Artificial Intelligence',
     issuer: 'Amazon Web Services',
     imageUrl: '/images/Hafiz-Muhammad-Rizwan-AI Practioner Badge.jpeg',
-    accentColor: '#D97706',
     icon: FaRobot,
-    description: 'AWS AI/ML services, generative AI concepts, and responsible AI practices.',
+    description:
+      'AWS AI/ML services, generative AI concepts, and responsible AI practices.',
   },
   {
     id: '2',
     name: 'AWS Certified Cloud Practitioner',
     category: 'Cloud Certification',
     issuer: 'Amazon Web Services',
-    imageUrl: '/images/AWS Certified Cloud Practitioner Badge_Hafiz-Muhammad-Rizwan.png',
-    accentColor: '#FF9900',
+    imageUrl:
+      '/images/AWS Certified Cloud Practitioner Badge_Hafiz-Muhammad-Rizwan.png',
     icon: FaAws,
-    description: 'Validates foundational, high-level understanding of AWS Cloud, services, and terminology.',
+    description:
+      'Validates foundational, high-level understanding of AWS Cloud, services, and terminology.',
   },
   {
     id: '3',
     name: 'AWS Serverless Demonstrated',
     category: 'Serverless Architecture',
     issuer: 'Amazon Web Services',
-    imageUrl: '/images/aws-serverless-demonstrated-Hafiz Muhammad Rizwan.png',
-    accentColor: '#E9C176',
+    imageUrl:
+      '/images/aws-serverless-demonstrated-Hafiz Muhammad Rizwan.png',
     icon: FaCloud,
-    description: 'Demonstrates practical understanding of building and operating serverless solutions on AWS.',
+    description:
+      'Demonstrates practical understanding of building and operating serverless solutions on AWS.',
   },
 ];
 
-const BadgeCarouselCard = ({
-  badge,
-  onClick,
-}: {
-  badge: Badge;
-  onClick: () => void;
-}) => {
-  const Icon = badge.icon;
-  return (
-    <button
-      onClick={onClick}
-      className="group w-full cursor-pointer"
-      aria-label={`View ${badge.name} badge`}
-    >
-      <div
-        className="relative flex flex-col items-center px-5 py-6 rounded-xl transition-all duration-300"
-        style={{
-          background: '#181615',
-          border: '1px solid rgba(255,255,255,0.07)',
-          height: '220px',
-        }}
-        onMouseEnter={e => {
-          const el = e.currentTarget as HTMLElement;
-          el.style.borderColor = `${badge.accentColor}40`;
-          el.style.boxShadow = `0 0 24px -6px ${badge.accentColor}30`;
-          el.style.background = '#1F1C1A';
-        }}
-        onMouseLeave={e => {
-          const el = e.currentTarget as HTMLElement;
-          el.style.borderColor = 'rgba(255,255,255,0.07)';
-          el.style.boxShadow = 'none';
-          el.style.background = '#181615';
-        }}
-      >
-        {/* Accent top bar */}
-        <div
-          className="absolute top-0 left-0 right-0 h-[2px] rounded-t-xl"
-          style={{ background: `linear-gradient(90deg, transparent, ${badge.accentColor}, transparent)` }}
-        />
-
-        {/* Badge Image */}
-        <div className="relative w-20 h-20 mb-4 flex-shrink-0">
-          <div
-            className="absolute inset-0 rounded-full blur-xl opacity-0 group-hover:opacity-30 transition-opacity duration-500"
-            style={{ background: badge.accentColor }}
-          />
-          <div
-            className="relative w-full h-full rounded-full overflow-hidden"
-            style={{ border: `2px solid ${badge.accentColor}40`, padding: '2px' }}
-          >
-            <Image
-              src={badge.imageUrl}
-              alt={`${badge.name} digital badge`}
-              fill
-              sizes="80px"
-              className="object-contain rounded-full group-hover:scale-110 transition-transform duration-500"
-            />
-          </div>
-        </div>
-
-        {/* Category pill */}
-        <div
-          className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold mb-2"
-          style={{
-            color: badge.accentColor,
-            background: `${badge.accentColor}15`,
-            border: `1px solid ${badge.accentColor}30`,
-          }}
-        >
-          <Icon className="text-[9px]" />
-          <span className="truncate max-w-[100px]">{badge.category}</span>
-        </div>
-
-        {/* Badge name */}
-        <h3
-          className="text-xs font-bold text-center leading-snug line-clamp-2"
-          style={{ color: '#F5F2EB' }}
-        >
-          {badge.name}
-        </h3>
-
-        {/* Issuer */}
-        <p className="text-[10px] mt-1" style={{ color: '#706860' }}>
-          {badge.issuer}
-        </p>
-
-        {/* Expand hint */}
-        <p
-          className="absolute bottom-3 text-[9px] font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-          style={{ color: badge.accentColor }}
-        >
-          Click to expand ↗
-        </p>
-      </div>
-    </button>
-  );
-};
-
-const Badges = () => {
+export default function Badges() {
+  const sectionRef = useRef<HTMLElement>(null);
   const [selectedBadge, setSelectedBadge] = useState<Badge | null>(null);
 
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const ctx = gsap.context(() => {
+        gsap.from('.badge-reveal', {
+          y: 24,
+          opacity: 0,
+          duration: 0.7,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 78%',
+            once: true,
+          },
+        });
+      }, el);
+
+      return () => ctx.revert();
+    });
+
+    return () => mm.revert();
+  }, []);
+
+  useEffect(() => {
+    if (!selectedBadge) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedBadge(null);
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [selectedBadge]);
+
   return (
-    <section id="badges" className="py-16 sm:py-24 relative overflow-hidden">
-
-      {/* Ambient blobs */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-40 -left-40 w-[400px] h-[400px] rounded-full opacity-[0.06] blur-3xl"
-        style={{ background: 'radial-gradient(circle, #D97706 0%, transparent 70%)' }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-40 -right-40 w-[400px] h-[400px] rounded-full opacity-[0.05] blur-3xl"
-        style={{ background: 'radial-gradient(circle, #E2A85C 0%, transparent 70%)' }}
-      />
-
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-
-        {/* ── Section header ── */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-          className="text-center mb-12"
-        >
-          <div
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-5 text-xs font-semibold"
-            style={{
-              background: 'rgba(217,119,6,0.08)',
-              border: '1px solid rgba(217,119,6,0.2)',
-              color: '#D97706',
-            }}
-          >
-            <FaAws />
-            AWS credentials
+    <section
+      ref={sectionRef}
+      id="badges"
+      data-theme="dark"
+      className="border-b border-white/10 py-24 lg:py-32"
+    >
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        {/* Header */}
+        <div className="badge-reveal mb-14 flex flex-col justify-between gap-4 border-b border-white/10 pb-6 md:flex-row md:items-end">
+          <div>
+            <p className="mb-2 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-[#FD9800]">
+              <FaAws className="text-sm" aria-hidden="true" />
+              09 // AWS CREDENTIALS
+            </p>
+            <h2 className="section-heading text-4xl font-extrabold text-[#F6F5F1] sm:text-5xl lg:text-6xl">
+              AWS Credentials
+            </h2>
           </div>
-
-          <h2 className="section-heading text-3xl sm:text-4xl md:text-5xl font-bold mb-3">
-            AWS Credentials
-          </h2>
-          <div className="amber-underline mx-auto" />
-          <p className="mt-4 text-sm max-w-md mx-auto" style={{ color: '#9E978F' }}>
+          <p className="max-w-md text-sm text-[#A9A69E]">
             Certifications and completed AWS learning programs.
           </p>
-        </motion.div>
-      </div>
+        </div>
 
-      {/* ── Simple badge grid ── */}
-      <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-          {badges.map((badge, index) => (
-            <motion.div
-              key={badge.id}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, delay: index * 0.04 }}
-              viewport={{ once: true }}
-            >
-              <BadgeCarouselCard
-                badge={badge}
-                onClick={() => setSelectedBadge(badge)}
-              />
-            </motion.div>
-          ))}
+        {/* Interactive Spotlight + 3D Tilt Badge Cards */}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          {badges.map((badge) => {
+            const Icon = badge.icon;
+            return (
+              <div key={badge.id} className="badge-reveal">
+                <SpotlightCard
+                  surface="dark"
+                  onClick={() => setSelectedBadge(badge)}
+                  ariaLabel={`View ${badge.name} badge`}
+                  className="h-full p-7"
+                >
+                  <div className="flex h-full flex-col items-start">
+                    <div className="mb-6 flex w-full items-center justify-between gap-4">
+                      <div className="relative h-20 w-20 overflow-hidden rounded-full border-2 border-[#FD9800]/50 bg-black/50 p-1">
+                        <Image
+                          src={badge.imageUrl}
+                          alt={`${badge.name} digital badge`}
+                          fill
+                          sizes="80px"
+                          className="rounded-full object-contain p-1"
+                        />
+                      </div>
+
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FD9800]/35 bg-[#FD9800]/12 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#FD9800]">
+                        <Icon className="text-[11px]" aria-hidden="true" />
+                        {badge.category}
+                      </span>
+                    </div>
+
+                    <h3 className="text-xl font-extrabold tracking-[-0.025em] text-[#F6F5F1]">
+                      {badge.name}
+                    </h3>
+                    <p className="mt-1 font-mono text-xs text-[#A9A69E]">
+                      {badge.issuer}
+                    </p>
+                    <p className="mt-4 flex-1 text-sm leading-relaxed text-[#A9A69E]">
+                      {badge.description}
+                    </p>
+
+                    <div className="mt-6 flex w-full items-center justify-between border-t border-white/10 pt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-[#FD9800]">
+                      <span>Inspect Badge</span>
+                      <span aria-hidden="true">↗</span>
+                    </div>
+                  </div>
+                </SpotlightCard>
+              </div>
+            );
+          })}
         </div>
       </div>
 
-      {/* ── Lightbox modal ── */}
-      <AnimatePresence>
-        {selectedBadge && (
-          <motion.div
-            key="overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
-            style={{ background: 'rgba(10,9,9,0.92)', backdropFilter: 'blur(16px)' }}
-            onClick={() => setSelectedBadge(null)}
+      {/* Lightbox Modal */}
+      {selectedBadge && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedBadge.name}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+          onClick={() => setSelectedBadge(null)}
+        >
+          <div
+            className="relative w-full max-w-md overflow-hidden rounded-2xl border border-white/15 bg-[#171719] p-7 text-center text-[#F6F5F1] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
           >
-            <motion.div
-              key="modal"
-              initial={{ opacity: 0, scale: 0.88, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.88, y: 16 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 28 }}
-              className="relative w-full max-w-sm rounded-2xl overflow-hidden"
-              style={{
-                background: '#181615',
-                border: `1px solid ${selectedBadge.accentColor}30`,
-                boxShadow: `0 40px 100px rgba(0,0,0,0.6), 0 0 40px -10px ${selectedBadge.accentColor}20`,
-              }}
-              onClick={e => e.stopPropagation()}
+            <button
+              type="button"
+              onClick={() => setSelectedBadge(null)}
+              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 text-[#F6F5F1] transition-colors hover:border-[#FD9800] hover:bg-[#FD9800] hover:text-[#1B1B1D]"
+              aria-label="Close badge detail"
             >
-              {/* Accent bar */}
-              <div
-                className="h-[2px] w-full"
-                style={{ background: `linear-gradient(90deg, transparent, ${selectedBadge.accentColor}, transparent)` }}
+              <FaTimes className="text-xs" />
+            </button>
+
+            <div className="mx-auto mb-5 relative h-40 w-40 rounded-full border-2 border-[#FD9800]/60 bg-black/40 p-2">
+              <Image
+                src={selectedBadge.imageUrl}
+                alt={`${selectedBadge.name} badge enlarged view`}
+                fill
+                className="rounded-full object-contain p-3"
+                sizes="160px"
               />
+            </div>
 
-              {/* Close button */}
-              <button
-                onClick={() => setSelectedBadge(null)}
-                className="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center transition-all z-10"
-                style={{ background: 'rgba(255,255,255,0.05)', color: '#9E978F' }}
-                onMouseEnter={e => {
-                  (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.1)';
-                  (e.currentTarget as HTMLElement).style.color = '#F5F2EB';
-                }}
-                onMouseLeave={e => {
-                  (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.05)';
-                  (e.currentTarget as HTMLElement).style.color = '#9E978F';
-                }}
-                aria-label="Close badge detail"
-              >
-                <FaTimes className="text-sm" />
-              </button>
-
-              {/* Badge image */}
-              <div className="flex justify-center pt-8 pb-4 px-8">
-                <div className="relative w-40 h-40">
-                  <div
-                    className="absolute inset-0 rounded-full blur-2xl opacity-20"
-                    style={{ background: selectedBadge.accentColor }}
-                  />
-                  <div
-                    className="relative w-full h-full rounded-full overflow-hidden"
-                    style={{
-                      border: `3px solid ${selectedBadge.accentColor}50`,
-                      boxShadow: `0 0 30px -6px ${selectedBadge.accentColor}40`,
-                    }}
-                  >
-                    <Image
-                      src={selectedBadge.imageUrl}
-                      alt={`${selectedBadge.name} badge enlarged view`}
-                      fill
-                      className="object-contain p-2"
-                      sizes="160px"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Info */}
-              <div className="px-7 pb-8 text-center">
-                <div
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold mb-3"
-                  style={{
-                    color: selectedBadge.accentColor,
-                    background: `${selectedBadge.accentColor}15`,
-                    border: `1px solid ${selectedBadge.accentColor}30`,
-                  }}
-                >
-                  {selectedBadge.category}
-                </div>
-                <h3
-                  className="text-xl font-bold mb-1 leading-snug font-display"
-                  style={{ color: '#F5F2EB' }}
-                >
-                  {selectedBadge.name}
-                </h3>
-                <p className="text-xs mb-4" style={{ color: '#9E978F' }}>
-                  {selectedBadge.issuer}
-                </p>
-                <p className="text-sm leading-relaxed" style={{ color: '#C7BFB5' }}>
-                  {selectedBadge.description}
-                </p>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FD9800]/40 bg-[#FD9800]/15 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FD9800]">
+              {selectedBadge.category}
+            </span>
+            <h3 className="mt-4 text-2xl font-extrabold tracking-[-0.03em] text-[#F6F5F1]">
+              {selectedBadge.name}
+            </h3>
+            <p className="mt-1 font-mono text-xs text-[#A9A69E]">
+              {selectedBadge.issuer}
+            </p>
+            <p className="mt-4 text-sm leading-relaxed text-[#F6F5F1]/80">
+              {selectedBadge.description}
+            </p>
+          </div>
+        </div>
+      )}
     </section>
   );
-};
-
-export default Badges;
+}
