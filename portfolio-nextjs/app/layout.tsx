@@ -1,30 +1,63 @@
-import type { Metadata } from 'next'
-import { Inter, Playfair_Display } from 'next/font/google'
-import './globals.css'
-import Navbar from '@/components/Navbar'
-import Footer from '@/components/Footer'
-import { Toaster } from 'react-hot-toast'
+import type { Metadata } from 'next';
+import { Figtree, JetBrains_Mono } from 'next/font/google';
+import './globals.css';
+import SmoothScrollProvider from '@/components/SmoothScrollProvider';
+import Preloader from '@/components/Preloader';
+import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
+import { Toaster } from 'react-hot-toast';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
-const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-playfair', weight: ['700', '800', '900'] })
+const figtree = Figtree({
+  subsets: ['latin'],
+  variable: '--font-figtree',
+  weight: ['400', '500', '600', '700', '800', '900'],
+  display: 'swap',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-mono',
+  weight: ['400', '500', '600'],
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://hafizmuhammadrizwan.me'),
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || 'https://hafizmuhammadrizwan.me'
+  ),
   title: {
     default: 'Hafiz Muhammad Rizwan | AWS DevOps & Cloud Engineer',
-    template: '%s | Hafiz Muhammad Rizwan'
+    template: '%s | Hafiz Muhammad Rizwan',
   },
-  description: 'DevOps Engineer specializing in AWS, Terraform, and CI/CD. I build secure, cost-optimized cloud infrastructure with ECS Fargate, IAM, and GitLab pipelines.',
+  description:
+    'DevOps Engineer specializing in AWS, Terraform, and CI/CD. I build secure, cost-optimized cloud infrastructure with ECS Fargate, IAM, and GitLab pipelines.',
   keywords: [
-    'DevOps Engineer', 'AWS Cloud Engineer', 'Terraform', 'Infrastructure as Code',
-    'AWS ECS Fargate', 'CI/CD Pipeline', 'GitLab CI/CD', 'Docker', 'AWS IAM',
-    'AWS WAF', 'AWS CloudWatch', 'Cloud Cost Optimization', 'AWS Certified Cloud Practitioner',
-    'DevOps Engineer Pakistan', 'FAST-NUCES', 'Junior AWS DevOps Engineer',
-    'Hafiz Muhammad Rizwan', 'JA3 fingerprinting bot detection',
-    'VPC PrivateLink NAT Gateway alternative', 'AWS serverless cost optimization',
-    'Cloud Automation', 'Zero-downtime deployment'
+    'DevOps Engineer',
+    'AWS Cloud Engineer',
+    'Terraform',
+    'Infrastructure as Code',
+    'AWS ECS Fargate',
+    'CI/CD Pipeline',
+    'GitLab CI/CD',
+    'Docker',
+    'AWS IAM',
+    'AWS WAF',
+    'AWS CloudWatch',
+    'Cloud Cost Optimization',
+    'AWS Certified Cloud Practitioner',
+    'DevOps Engineer Pakistan',
+    'FAST-NUCES',
+    'Junior AWS DevOps Engineer',
+    'Hafiz Muhammad Rizwan',
+    'JA3 fingerprinting bot detection',
+    'VPC PrivateLink NAT Gateway alternative',
+    'AWS serverless cost optimization',
+    'Cloud Automation',
+    'Zero-downtime deployment',
   ],
-  authors: [{ name: 'Hafiz Muhammad Rizwan', url: 'https://hafizmuhammadrizwan.me' }],
+  authors: [
+    { name: 'Hafiz Muhammad Rizwan', url: 'https://hafizmuhammadrizwan.me' },
+  ],
   creator: 'Hafiz Muhammad Rizwan',
   publisher: 'Hafiz Muhammad Rizwan',
   formatDetection: {
@@ -38,7 +71,8 @@ export const metadata: Metadata = {
     url: 'https://hafizmuhammadrizwan.me',
     siteName: 'Hafiz Muhammad Rizwan Portfolio',
     title: 'Hafiz Muhammad Rizwan | AWS DevOps & Cloud Engineer',
-    description: 'DevOps Engineer specializing in AWS, Terraform, and CI/CD. Secure, cost-optimized cloud infrastructure with ECS Fargate, IAM, and GitLab pipelines.',
+    description:
+      'DevOps Engineer specializing in AWS, Terraform, and CI/CD. Secure, cost-optimized cloud infrastructure with ECS Fargate, IAM, and GitLab pipelines.',
     images: [
       {
         url: '/opengraph-image',
@@ -51,7 +85,8 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Hafiz Muhammad Rizwan | AWS DevOps & Cloud Engineer',
-    description: 'DevOps Engineer specializing in AWS, Terraform, and CI/CD pipelines.',
+    description:
+      'DevOps Engineer specializing in AWS, Terraform, and CI/CD pipelines.',
     images: ['/opengraph-image'],
     creator: '@hafizrizwan',
   },
@@ -80,12 +115,12 @@ export const metadata: Metadata = {
     yandex: 'your-yandex-verification-code',
   },
   category: 'technology',
-}
+};
 
 export default function RootLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
   const structuredData = {
     '@context': 'https://schema.org',
@@ -115,18 +150,28 @@ export default function RootLayout({
           name: 'FAST-NUCES',
         },
         knowsAbout: [
-          'DevOps Engineering', 'AWS Cloud', 'Terraform', 'Infrastructure as Code',
-          'AWS ECS Fargate', 'GitLab CI/CD', 'Docker', 'AWS WAF', 'AWS CloudWatch',
-          'Cloud Cost Optimization', 'Zero-downtime Deployment'
+          'DevOps Engineering',
+          'AWS Cloud',
+          'Terraform',
+          'Infrastructure as Code',
+          'AWS ECS Fargate',
+          'GitLab CI/CD',
+          'Docker',
+          'AWS WAF',
+          'AWS CloudWatch',
+          'Cloud Cost Optimization',
+          'Zero-downtime Deployment',
         ],
-        description: 'DevOps Engineer specializing in AWS, Terraform, and CI/CD. Building secure, cost-optimized cloud infrastructure with ECS Fargate, IAM, and GitLab pipelines.',
+        description:
+          'DevOps Engineer specializing in AWS, Terraform, and CI/CD. Building secure, cost-optimized cloud infrastructure with ECS Fargate, IAM, and GitLab pipelines.',
       },
       {
         '@type': 'WebSite',
         '@id': 'https://hafizmuhammadrizwan.me/#website',
         url: 'https://hafizmuhammadrizwan.me',
         name: 'Hafiz Muhammad Rizwan — AWS DevOps & Cloud Engineer',
-        description: 'Professional portfolio showcasing DevOps, AWS cloud infrastructure, and CI/CD projects',
+        description:
+          'Professional portfolio showcasing DevOps, AWS cloud infrastructure, and CI/CD projects',
         publisher: {
           '@id': 'https://hafizmuhammadrizwan.me/#person',
         },
@@ -143,7 +188,8 @@ export default function RootLayout({
         about: {
           '@id': 'https://hafizmuhammadrizwan.me/#person',
         },
-        description: 'DevOps Engineer specializing in AWS, Terraform, and CI/CD. Founding DevOps Engineer at Sevteq Solutions, Student at FAST-NUCES.',
+        description:
+          'DevOps Engineer specializing in AWS, Terraform, and CI/CD. Founding DevOps Engineer at Sevteq Solutions, Student at FAST-NUCES.',
         inLanguage: 'en-US',
       },
       {
@@ -151,13 +197,14 @@ export default function RootLayout({
         '@id': 'https://hafizmuhammadrizwan.me/#projects',
         url: 'https://hafizmuhammadrizwan.me/#projects',
         name: 'DevOps & Cloud Projects Portfolio',
-        description: 'Collection of AWS cloud infrastructure, CI/CD, and DevOps automation projects',
+        description:
+          'Collection of AWS cloud infrastructure, CI/CD, and DevOps automation projects',
       },
     ],
   };
 
   return (
-    <html lang="en">
+    <html lang="en" className={`${figtree.variable} ${jetbrainsMono.variable}`}>
       <head>
         <script
           type="application/ld+json"
@@ -165,25 +212,26 @@ export default function RootLayout({
         />
         <link rel="canonical" href={process.env.NEXT_PUBLIC_SITE_URL} />
       </head>
-      <body className={`${inter.variable} ${playfair.variable} font-sans min-h-screen`} style={{ background: '#0F0E0E' }}>
-        <Navbar />
-        <main className="relative">
-          {children}
-        </main>
-        <Footer />
+      <body className="font-sans min-h-screen bg-black text-[#F6F5F1]">
+        <SmoothScrollProvider>
+          <Preloader />
+          <Navbar />
+          <main className="relative">{children}</main>
+          <Footer />
+        </SmoothScrollProvider>
         <Toaster
           position="top-right"
           toastOptions={{
-            duration: 3000,
+            duration: 3200,
             style: {
-              background: '#181615',
-              color: '#F5F2EB',
-              border: '1px solid rgba(217,119,6,0.3)',
-              boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
+              background: '#171719',
+              color: '#F6F5F1',
+              border: '1px solid rgba(253, 152, 0, 0.45)',
+              boxShadow: '0 14px 40px rgba(0, 0, 0, 0.5)',
             },
           }}
         />
       </body>
     </html>
-  )
+  );
 }

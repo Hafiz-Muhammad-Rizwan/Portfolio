@@ -1,219 +1,251 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { useEffect, useRef } from 'react';
 import Image from 'next/image';
-import { FaGithub, FaExternalLinkAlt } from 'react-icons/fa';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import RollingButton from '@/components/RollingButton';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const projects = [
   {
+    index: '01',
     title: 'Smart Product Analyzer',
-    description: 'Combats Analysis Paralysis by using a fine-tuned RoBERTa transformer model to instantly classify Amazon product reviews as positive or negative.',
+    category: 'Machine Learning · NLP',
+    description:
+      'Combats Analysis Paralysis by using a fine-tuned RoBERTa transformer model to instantly classify Amazon product reviews as positive or negative.',
     image: '/images/sentimental-analysis-Hafiz Muhammad Rizwan.png',
-    imageAlt: 'Smart Product Analyzer — RoBERTa NLP sentiment analysis project by Hafiz Muhammad Rizwan',
+    imageAlt:
+      'Smart Product Analyzer — RoBERTa NLP sentiment analysis project by Hafiz Muhammad Rizwan',
     technologies: ['Python', 'NLP', 'NLTK', 'RoBERTa'],
     github: 'https://github.com/Hafiz-Muhammad-Rizwan',
-    live: null,
-    accentColor: '#D97706',
+    live: null as string | null,
   },
   {
+    index: '02',
     title: 'Banking App System',
-    description: 'A secure financial platform ensuring data integrity during concurrent transactions using strict row-level locking and a robust Spring Boot backend.',
+    category: 'FinTech · Concurrency',
+    description:
+      'A secure financial platform ensuring data integrity during concurrent transactions using strict row-level locking and a robust Spring Boot backend.',
     image: '/images/banking-app-Hafiz Muhammad Rizwan.jpg',
-    imageAlt: 'Banking App System — Spring Boot and Flutter banking application by Hafiz Muhammad Rizwan',
+    imageAlt:
+      'Banking App System — Spring Boot and Flutter banking application by Hafiz Muhammad Rizwan',
     technologies: ['Flutter', 'Spring Boot', 'Provider', 'MySQL'],
     github: 'https://github.com/Hafiz-Muhammad-Rizwan',
-    live: null,
-    accentColor: '#E2A85C',
+    live: null as string | null,
   },
   {
+    index: '03',
     title: 'Professional Networking Platform',
-    description: 'Deploys a full-stack platform on a secure AWS VPC with public/private subnets. Automates multi-tier deployment using a robust GitLab CI/CD pipeline.',
+    category: 'AWS Cloud · DevOps',
+    description:
+      'Deploys a full-stack platform on a secure AWS VPC with public/private subnets. Automates multi-tier deployment using a robust GitLab CI/CD pipeline.',
     image: '/images/cloud-hafiz-muhammad-rizwan.jpeg',
-    imageAlt: 'AWS VPC professional networking platform with GitLab CI/CD pipeline by Hafiz Muhammad Rizwan',
+    imageAlt:
+      'AWS VPC professional networking platform with GitLab CI/CD pipeline by Hafiz Muhammad Rizwan',
     technologies: ['DevOps', 'AWS', 'GitLab', 'CI/CD'],
     github: 'https://github.com/Hafiz-Muhammad-Rizwan',
-    live: null,
-    accentColor: '#F5C87A',
+    live: null as string | null,
   },
   {
+    index: '04',
     title: 'Voter List Management System',
-    description: 'SmartVote replaces slow paper voter lists with an app that lets polling officers verify citizens instantly via CNIC. Solves double voting by updating status in real-time right at the booth.',
+    category: 'Civic Tech · Real-Time',
+    description:
+      'SmartVote replaces slow paper voter lists with an app that lets polling officers verify citizens instantly via CNIC. Solves double voting by updating status in real-time right at the booth.',
     image: '/images/voter-list-management-Hafiz Muhammad Rizwan.jpg',
     imageAlt: 'SmartVote voter list management system by Hafiz Muhammad Rizwan',
     technologies: ['Flutter', 'Dart', 'Provider'],
     github: 'https://github.com/Hafiz-Muhammad-Rizwan',
-    live: null,
-    accentColor: '#D97706',
+    live: null as string | null,
   },
   {
+    index: '05',
     title: 'Roomatch Pk',
-    description: 'A cross-platform accommodation marketplace connecting students with verified hosts, featuring real-time booking and a comprehensive admin dashboard.',
+    category: 'Marketplace · Full-Stack',
+    description:
+      'A cross-platform accommodation marketplace connecting students with verified hosts, featuring real-time booking and a comprehensive admin dashboard.',
     image: '/images/roomatchpk-Hafiz Muhammad Rizwan.png',
     imageAlt: 'Roomatch Pk student accommodation marketplace app by Hafiz Muhammad Rizwan',
     technologies: ['Flutter', 'Dart', 'Provider', 'MongoDB', 'Next.js'],
     github: 'https://github.com/Hafiz-Muhammad-Rizwan',
-    live: null,
-    accentColor: '#E2A85C',
+    live: null as string | null,
   },
 ];
 
-const Projects = () => {
+export default function Projects() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const mm = gsap.matchMedia();
+    mm.add(
+      '(min-width: 768px) and (prefers-reduced-motion: no-preference)',
+      () => {
+        const ctx = gsap.context(() => {
+          const cards = gsap.utils.toArray<HTMLElement>('.case', section);
+
+          cards.forEach((card, index) => {
+            const nextCard = cards[index + 1];
+            const shade = card.querySelector<HTMLElement>('.case__shade');
+            if (!nextCard) return;
+
+            gsap.to(card, {
+              scale: 0.94,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: nextCard,
+                start: 'top 85%',
+                end: 'top 20%',
+                scrub: true,
+              },
+            });
+
+            if (shade) {
+              gsap.to(shade, {
+                opacity: 0.52,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: nextCard,
+                  start: 'top 85%',
+                  end: 'top 20%',
+                  scrub: true,
+                },
+              });
+            }
+          });
+        }, section);
+
+        return () => ctx.revert();
+      }
+    );
+
+    return () => mm.revert();
+  }, []);
+
   return (
-    <section id="projects" className="py-20 relative">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
-          className="text-center mb-16"
-        >
-          <h2 className="section-heading text-4xl md:text-5xl font-bold mb-3">
-            Featured Projects
-          </h2>
-          <div className="amber-underline mx-auto" />
-        </motion.div>
+    <section
+      ref={sectionRef}
+      id="projects"
+      data-theme="dark"
+      className="border-b border-white/10 py-24 lg:py-32"
+    >
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        {/* Section Header */}
+        <div className="mb-14 flex flex-col justify-between gap-4 border-b border-white/10 pb-6 md:flex-row md:items-end">
+          <div>
+            <p className="mb-2 font-mono text-xs uppercase tracking-[0.18em] text-[#FD9800]">
+              06 // SELECTED WORK
+            </p>
+            <h2 className="section-heading text-4xl font-extrabold text-[#F6F5F1] sm:text-5xl lg:text-6xl">
+              Featured Projects
+            </h2>
+          </div>
+          <p className="max-w-md text-sm text-[#A9A69E]">
+            Production systems across NLP, concurrent banking backends, AWS cloud VPC pipelines,
+            civic verification, and cross-platform marketplaces.
+          </p>
+        </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* Sticky Stacking Project Cards */}
+        <div className="work__stack">
           {projects.map((project, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: index * 0.08 }}
-              viewport={{ once: true }}
-              className="group rounded-xl overflow-hidden flex flex-col"
-              style={{
-                background: '#181615',
-                border: '1px solid rgba(255,255,255,0.07)',
-                transition: 'border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease',
-              }}
-              onMouseEnter={e => {
-                const el = e.currentTarget as HTMLElement;
-                el.style.borderColor = `${project.accentColor}35`;
-                el.style.boxShadow = `0 0 28px -6px ${project.accentColor}20, 0 20px 40px rgba(0,0,0,0.3)`;
-                el.style.transform = 'translateY(-4px)';
-              }}
-              onMouseLeave={e => {
-                const el = e.currentTarget as HTMLElement;
-                el.style.borderColor = 'rgba(255,255,255,0.07)';
-                el.style.boxShadow = 'none';
-                el.style.transform = 'translateY(0)';
-              }}
+            <article
+              key={project.title}
+              className="case shadow-2xl"
+              style={{ ['--stack-index' as string]: index }}
             >
-              {/* Accent top bar */}
-              <div
-                className="h-[2px] w-full flex-shrink-0"
-                style={{ background: `linear-gradient(90deg, transparent, ${project.accentColor}, transparent)` }}
-              />
+              <div className="case__shade" aria-hidden="true" />
+              <div className="grid grid-cols-1 md:grid-cols-12">
+                {/* Details Column */}
+                <div className="flex flex-col justify-between p-6 sm:p-7 md:col-span-6 lg:p-10">
+                  <div>
+                    <div className="mb-5 flex items-center justify-between gap-4 border-b border-white/10 pb-4">
+                      <span className="tabular-nums font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#FD9800]">
+                        CASE // {project.index}
+                      </span>
+                      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#A9A69E]">
+                        {project.category}
+                      </span>
+                    </div>
 
-              {/* Project Image */}
-              <div className="relative h-44 overflow-hidden flex-shrink-0" style={{ background: '#1F1C1A' }}>
-                <Image
-                  src={project.image}
-                  alt={project.imageAlt}
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-espresso-950/70 to-transparent" />
+                    <h3 className="text-2xl font-extrabold tracking-[-0.035em] text-[#F6F5F1] sm:text-3xl lg:text-4xl">
+                      {project.title}
+                    </h3>
 
-                {/* Hover action buttons */}
-                <div className="absolute inset-0 flex items-center justify-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  {project.github && (
-                    <a
-                      href={project.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-2.5 rounded-full transition-all duration-300"
-                      style={{
-                        background: 'rgba(15,14,14,0.9)',
-                        border: `1px solid ${project.accentColor}50`,
-                        color: project.accentColor,
-                      }}
-                      onMouseEnter={e => {
-                        (e.currentTarget as HTMLElement).style.background = project.accentColor;
-                        (e.currentTarget as HTMLElement).style.color = '#0F0E0E';
-                      }}
-                      onMouseLeave={e => {
-                        (e.currentTarget as HTMLElement).style.background = 'rgba(15,14,14,0.9)';
-                        (e.currentTarget as HTMLElement).style.color = project.accentColor;
-                      }}
-                    >
-                      <FaGithub size={18} />
-                    </a>
-                  )}
-                  {project.live && (
-                    <a
-                      href={project.live}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-2.5 rounded-full transition-all duration-300"
-                      style={{
-                        background: 'rgba(15,14,14,0.9)',
-                        border: `1px solid ${project.accentColor}50`,
-                        color: project.accentColor,
-                      }}
-                    >
-                      <FaExternalLinkAlt size={18} />
-                    </a>
-                  )}
+                    <p className="mt-4 text-sm leading-relaxed text-[#A9A69E] sm:text-base">
+                      {project.description}
+                    </p>
+
+                    <div className="mt-6 flex flex-wrap gap-2">
+                      {project.technologies.map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded-full border border-white/15 bg-black/35 px-3 py-1 font-mono text-[11px] font-medium text-[#F6F5F1]"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-8 flex flex-wrap items-center gap-3 pt-4">
+                    {project.github && (
+                      <RollingButton
+                        label="Inspect on GitHub"
+                        href={project.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        variant="outline"
+                        size="sm"
+                        arrow="↗"
+                      />
+                    )}
+                    {project.live && (
+                      <RollingButton
+                        label="Live Deployment"
+                        href={project.live}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        variant="solid"
+                        size="sm"
+                        arrow="↗"
+                      />
+                    )}
+                  </div>
+                </div>
+
+                {/* Image Column */}
+                <div className="relative min-h-[220px] border-t border-white/10 bg-[#171719] sm:min-h-[260px] md:col-span-6 md:min-h-[340px] md:border-l md:border-t-0 lg:min-h-[400px]">
+                  <Image
+                    src={project.image}
+                    alt={project.imageAlt}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-cover transition-transform duration-700 ease-editorial hover:scale-105"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#171719]/60 via-transparent to-transparent" />
                 </div>
               </div>
-
-              {/* Project Info */}
-              <div className="p-5 flex flex-col flex-1">
-                <h3
-                  className="text-base font-bold mb-2 transition-colors duration-300"
-                  style={{ color: '#F5F2EB' }}
-                >
-                  {project.title}
-                </h3>
-                <p className="text-sm mb-4 leading-relaxed flex-1" style={{ color: '#9E978F' }}>
-                  {project.description}
-                </p>
-
-                {/* Technologies */}
-                <div className="flex flex-wrap gap-1.5">
-                  {project.technologies.map((tech, i) => (
-                    <span
-                      key={i}
-                      className="px-2.5 py-0.5 text-[11px] font-medium rounded-full"
-                      style={{
-                        color: project.accentColor,
-                        background: `${project.accentColor}12`,
-                        border: `1px solid ${project.accentColor}25`,
-                      }}
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
+            </article>
           ))}
         </div>
 
-        {/* View All Button */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
-          className="text-center mt-12"
-        >
-          <a
+        {/* View All CTA */}
+        <div className="mt-14 flex justify-center">
+          <RollingButton
+            label="View All on GitHub"
             href="https://github.com/Hafiz-Muhammad-Rizwan"
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-amber inline-flex items-center gap-2"
-          >
-            <FaGithub />
-            View All on GitHub
-          </a>
-        </motion.div>
+            variant="solid"
+            arrow="↗"
+          />
+        </div>
       </div>
     </section>
   );
-};
-
-export default Projects;
+}
