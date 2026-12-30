@@ -53,6 +53,17 @@ const badges: Badge[] = [
     description:
       'Demonstrates practical understanding of building and operating serverless solutions on AWS.',
   },
+  {
+    id: '4',
+    name: 'AWS Trained Solutions Architect',
+    category: 'Cloud Training',
+    issuer: 'Amazon Web Services',
+    imageUrl:
+      '/images/Hafiz-muhammad-rizwan-aws-simulearn-solutions-architect-training-badge.png',
+  icon: FaAws,
+  description:
+    'Demonstrates hands-on practical experience with AWS cloud services, architecture, and designing solutions.',
+  },
 ];
 
 export default function Badges() {
