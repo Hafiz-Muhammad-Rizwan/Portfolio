@@ -54,7 +54,18 @@ const badges: Badge[] = [
       'Demonstrates practical understanding of building and operating serverless solutions on AWS.',
   },
   {
-    id: '4',
+  id: '4',
+  name: 'AWS Application Networking Demonstrated',
+  category: 'Application Networking',
+  issuer: 'Amazon Web Services',
+  imageUrl:
+    '/images/hafiz-muhammad-rizwan-aws-application-networking-demonstrated.png',
+  icon: FaCloud,
+  description:
+    'Demonstrates practical understanding of configuring and managing application networking solutions on AWS.',
+  },
+  {
+    id: '5',
     name: 'AWS Trained Solutions Architect',
     category: 'Cloud Training',
     issuer: 'Amazon Web Services',
@@ -62,7 +73,7 @@ const badges: Badge[] = [
       '/images/Hafiz-muhammad-rizwan-aws-simulearn-solutions-architect-training-badge.png',
   icon: FaAws,
   description:
-    'Demonstrates hands-on practical experience with AWS cloud services, architecture, and designing solutions.',
+    'Demonstrates hands-on practical experience with AWS cloud services, architecture, and designing cloud solutions.',
   },
 ];
 
